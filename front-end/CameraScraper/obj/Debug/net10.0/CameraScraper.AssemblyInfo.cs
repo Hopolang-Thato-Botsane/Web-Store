@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CameraScraper")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+20226a940008ab5c62147c3cf1a6af8400d7c5f1")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff4fedbe70aa5c1882e32184dcf6bf87841140ec")]
 [assembly: System.Reflection.AssemblyProductAttribute("CameraScraper")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CameraScraper")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
