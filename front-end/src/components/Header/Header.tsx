@@ -3,6 +3,13 @@ import { useState } from 'react';
 import Link from 'next/link';
 import styles from "./Header.module.css";
 
+const NAV_ITEMS = [
+  { label: 'Cameras', mobileLabel: 'CAMERAS', category: 'cameras' },
+  { label: 'Lighting', mobileLabel: 'LIGHTING', category: 'lighting' },
+  { label: 'Lenses & Optics', mobileLabel: 'LENSES & OPTICS', category: 'lenses' },
+  { label: 'Accessories', mobileLabel: 'ACCESSORIES', category: 'accessories' },
+];
+
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -10,7 +17,7 @@ export default function Header() {
     <header className={styles.header}>
       <div className={styles.container}>
 
-        <button 
+        <button
           className={styles.menuToggle}
           onClick={() => setIsMenuOpen(!isMenuOpen)}
           aria-label="Toggle Menu"
@@ -35,10 +42,11 @@ export default function Header() {
 
         <div className={styles.leftNav}>
           <nav className={styles.desktopNav}>
-            <Link href="/cameras">Cameras</Link>
-            <Link href="/lighting">Lighting</Link>
-            <Link href="/lenses">Lenses & Optics</Link>
-            <Link href="/accessories">Accessories</Link>
+            {NAV_ITEMS.map((item) => (
+              <Link key={item.category} href={`/catalogue?category=${item.category}`}>
+                {item.label}
+              </Link>
+            ))}
           </nav>
 
           <div className={styles.actions}>
@@ -48,7 +56,7 @@ export default function Header() {
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
             </button>
-            
+
             <Link href="/cart" aria-label="Cart" className={styles.iconButton}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="9" cy="21" r="1" />
@@ -62,31 +70,25 @@ export default function Header() {
             </Link>
           </div>
         </div>
-
-
-
       </div>
 
       <div className={`${styles.mobileMenu} ${isMenuOpen ? styles.open : ''}`}>
         <div className={styles.mobileNavLinks}>
-          <Link href="/studio-cameras" onClick={() => setIsMenuOpen(false)}>
-            STUDIO CAMERAS <span>&rarr;</span>
-          </Link>
-          <Link href="/compact-cameras" onClick={() => setIsMenuOpen(false)}>
-            COMPACT CAMERAS <span>&rarr;</span>
-          </Link>
-          <Link href="/action-cameras" onClick={() => setIsMenuOpen(false)}>
-            ACTION CAMERAS <span>&rarr;</span>
-          </Link>
-          <Link href="/lenses" onClick={() => setIsMenuOpen(false)}>
-            LENSES & OPTICS <span>&rarr;</span>
-          </Link>
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.category}
+              href={`/catalogue?category=${item.category}`}
+              onClick={() => setIsMenuOpen(false)}
+            >
+              {item.mobileLabel}<span>&rarr;</span>
+            </Link>
+          ))}
         </div>
 
         <div className={styles.mobileSearchContainer}>
-          <input 
-            type="text" 
-            placeholder="Search by brand, product type & more..." 
+          <input
+            type="text"
+            placeholder="Search by brand, product type & more..."
             className={styles.mobileSearchInput}
           />
           <button className={styles.mobileSearchBtn}>SEARCH</button>
