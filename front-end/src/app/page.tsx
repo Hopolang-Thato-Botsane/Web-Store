@@ -21,7 +21,7 @@ export default function Home() {
   return (
     <div className={styles.page}>
       <Hero />
-      <body>
+      <div>
         <section>
         <h2>Best Sellers:</h2>
           <div className={styles.grid}>
@@ -31,7 +31,7 @@ export default function Home() {
           </div>
         </section>
         <ShopByCategory/>
-      </body>
+      </div>
     </div>
   );
 }
