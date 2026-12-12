@@ -37,10 +37,9 @@ export default function CheckoutPage() {
 
       <form onSubmit={handleCompletePayment} className={styles.checkoutLayout}>
         
-        {/* Left Form Column */}
         <div className={styles.formColumn}>
           
-          <div className={styles.sectionBox}>
+          <div className={styles.sectionPlain}>
             <h3 className={styles.sectionTitle}>Express Checkout</h3>
             <div className={styles.expressButtons}>
               <button type="button" className={styles.expressBtn}>Apple Pay</button>
@@ -49,7 +48,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <div className={styles.sectionBox}>
+          <div className={styles.sectionPlain}>
             <h3 className={styles.sectionTitle}>Personal Information</h3>
             <div className={styles.inputGrid}>
               <input type="text" placeholder="First Name" required className={styles.input} />
@@ -110,7 +109,6 @@ export default function CheckoutPage() {
           </div>
         </div>
 
-        {/* Right Summary Column */}
         <div className={styles.summaryColumn}>
           <h3 className={styles.summaryHeading}>
             Shopping Cart ({cart.reduce((sum, item) => sum + item.quantity, 0)})
@@ -143,7 +141,6 @@ export default function CheckoutPage() {
           )}
         </div>
 
-        {/* Full-width Complete Payment Button spanning below the grid or anchored cleanly */}
         <div className={styles.buttonWrapper}>
           <button type="submit" className={styles.completeBtn}>
             {formatCurrency(finalTotal)} - Complete Payment
