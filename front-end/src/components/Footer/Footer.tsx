@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className={styles.footer}>
         <div className={styles.container}>
 
-            <div className={styles.newsletterSection}>
+            {/* <div className={styles.newsletterSection}>
                 <h2 className={styles.newsletterTitle}>Join The Syndicate</h2>
                 <p className={styles.newsletterSubtitle}>
                     Get first access to limited lens drops, field guides, and exclusive member pricing.
@@ -20,7 +20,7 @@ export default function Footer() {
                     />
                     <button className={styles.joinBtn}>JOIN</button>
                 </div>
-            </div>
+            </div> */}
 
             <div className={styles.linksGrid}>
                 <div className={styles.column}>

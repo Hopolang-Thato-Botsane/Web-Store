@@ -270,3 +270,71 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@media (max-width: 900px) {
+  .container {
+    padding: 24px 16px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .categoryNav {
+    gap: 18px;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 10px;
+    margin-bottom: 24px;
+  }
+
+  .categoryNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .catTab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  .goldenPillBtn {
+    background: #111111;
+    color: #ffffff;
+    border-color: #111111;
+    padding: 8px 16px;
+  }
+
+  .goldenPillBtn:hover {
+    background: #222222;
+  }
+
+  .chipGridSix,
+  .chipGridFive {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .title {
+    font-size: 24px;
+    letter-spacing: 1.5px;
+  }
+
+  .newsletterSection {
+    padding: 40px 16px;
+  }
+
+  .newsletterForm {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .newsletterBtn {
+    width: 100%;
+  }
+}
