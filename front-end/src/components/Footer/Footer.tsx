@@ -7,20 +7,20 @@ export default function Footer() {
     <footer className={styles.footer}>
         <div className={styles.container}>
 
-            {/* <div className={styles.newsletterSection}>
-                <h2 className={styles.newsletterTitle}>Join The Syndicate</h2>
-                <p className={styles.newsletterSubtitle}>
-                    Get first access to limited lens drops, field guides, and exclusive member pricing.
+            <section className={styles.newsletterSection}>
+                <h2 className={styles.newsletterHeading}>Join The Syndicate</h2>
+                <p className={styles.newsletterSubtext}>
+                Get first access to limited lens drops, field guides, and exclusive member pricing.
                 </p>
-                <div className={styles.formWrapper}>
-                    <input 
-                        type="text"
-                        placeholder=""
-                        className={styles.emailInput}
-                    />
-                    <button className={styles.joinBtn}>JOIN</button>
+                <div className={styles.newsletterForm}>
+                <input 
+                    type="email" 
+                    placeholder="Enter Email Address" 
+                    className={styles.newsletterInput} 
+                />
+                <button className={styles.newsletterBtn}>JOIN</button>
                 </div>
-            </div> */}
+            </section>
 
             <div className={styles.linksGrid}>
                 <div className={styles.column}>
