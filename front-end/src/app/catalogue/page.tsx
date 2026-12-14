@@ -107,7 +107,7 @@ function CatalogueContent() {
         ))}
       </div>
 
-      <section className={styles.newsletterSection}>
+      {/* <section className={styles.newsletterSection}>
         <h2 className={styles.newsletterHeading}>Join The Syndicate</h2>
         <p className={styles.newsletterSubtext}>
           Get first access to limited lens drops, field guides, and exclusive member pricing.
@@ -120,7 +120,7 @@ function CatalogueContent() {
           />
           <button className={styles.newsletterBtn}>JOIN</button>
         </div>
-      </section>
+      </section> */}
 
       {isFilterModalOpen && (
         <div className={styles.fullScreenModalOverlay}>
