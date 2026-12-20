@@ -6,6 +6,7 @@ import styles from "./Header.module.css";
 const NAV_ITEMS = [
   { label: 'Cameras', mobileLabel: 'CAMERAS', category: 'cameras' },
   { label: 'Lighting', mobileLabel: 'LIGHTING', category: 'lighting' },
+  { label: 'Audio', mobileLabel: 'AUDIO', category: 'audio' },
   { label: 'Lenses & Optics', mobileLabel: 'LENSES & OPTICS', category: 'lenses' },
   { label: 'Accessories', mobileLabel: 'ACCESSORIES', category: 'accessories' },
 ];
