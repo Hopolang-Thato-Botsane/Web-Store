@@ -1,14 +1,28 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import ProductCard from "@/components/ProductCard/ProductCard";
+import { useSearchParams, useRouter } from 'next/navigation';
+import ProductCard from '@/components/ProductCard/ProductCard';
 import productsData from '@/data/products.json';
-import styles from "./Catalogue.module.css";
+import styles from './Catalogue.module.css';
+
+interface ProductItem {
+  Id: string | number;
+  Name?: string;
+  Brand?: string;
+  Category?: string;
+  Description?: string;
+  Price?: string;
+  [key: string]: unknown;
+}
 
 function CatalogueContent() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+
   const categoryParam = searchParams.get('category');
+  const rawSearchParam = searchParams.get('search') || '';
+  const searchParam = rawSearchParam.trim();
 
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
@@ -17,10 +31,28 @@ function CatalogueContent() {
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [filterModalCategory, setFilterModalCategory] = useState<string | null>(null);
 
-  const navCategories = ['ALL', 'CAMERAS', 'LIGHTING', 'AUDIO', 'LENSES & OPTICS', 'ACCESSORIES'];
-  const priceRanges = ['BELOW R 1000', 'R 1000 - R 5000', 'R 5000 - R 10 000', 'ABOVE R 10 000'];
+  const navCategories = [
+    'ALL',
+    'CAMERAS',
+    'LIGHTING',
+    'AUDIO',
+    'LENSES & OPTICS',
+    'ACCESSORIES',
+  ];
+  const priceRanges = [
+    'BELOW R 1000',
+    'R 1000 - R 5000',
+    'R 5000 - R 10 000',
+    'ABOVE R 10 000',
+  ];
   const brands = ['NIKON', 'SONY', 'CANON', 'FUJIFILM', 'PANASONIC', 'SIGMA'];
-  const modalCategories = ['CAMERA', 'LIGHTING', 'LENSES & OPTICS', 'AUDIO', 'ACCESSORIES'];
+  const modalCategories = [
+    'CAMERA',
+    'LIGHTING',
+    'LENSES & OPTICS',
+    'AUDIO',
+    'ACCESSORIES',
+  ];
 
   useEffect(() => {
     if (categoryParam) {
@@ -30,55 +62,102 @@ function CatalogueContent() {
       } else {
         setSelectedCategory(formatted);
       }
-    } else {
+      setFilterModalCategory(null);
+    } else if (!searchParam) {
       setSelectedCategory('ALL');
     }
-  }, [categoryParam]);
+  }, [categoryParam, searchParam]);
 
-  const parsePrice = (priceStr: string): number => {
+  useEffect(() => {
+    if (searchParam) {
+      setSelectedCategory('ALL');
+      setFilterModalCategory(null);
+      setSelectedBrand(null);
+      setPriceRange(null);
+    }
+  }, [searchParam]);
+
+  const parsePrice = (priceStr?: string): number => {
+    if (!priceStr) return 0;
     return parseInt(priceStr.replace(/[^\d]/g, ''), 10) || 0;
   };
 
-  const filteredProducts = productsData.filter((item: any) => {
-    const activeCat = filterModalCategory || (selectedCategory === 'ALL' ? null : selectedCategory);
-    
-    let matchesCategory = true;
-    if (activeCat) {
-      const itemCat = item.Category?.toUpperCase() || '';
-      const targetCat = activeCat.toUpperCase();
+  const searchTerms = searchParam
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
 
-      if (targetCat.includes('LENS')) {
-        matchesCategory = itemCat.includes('LENS') || itemCat.includes('OPTIC');
-      } else {
-        const cleanTarget = targetCat.replace('&', '').trim();
-        const cleanItemCat = itemCat.replace('&', '').trim();
-        matchesCategory = cleanItemCat.includes(cleanTarget) || cleanTarget.includes(cleanItemCat);
+  const resetAllFilters = () => {
+    setSelectedCategory('ALL');
+    setFilterModalCategory(null);
+    setSelectedBrand(null);
+    setPriceRange(null);
+    setPriceSort(null);
+    router.push('/catalogue');
+  };
+
+  const filteredProducts = (productsData as ProductItem[])
+    .filter((item) => {
+      const activeCat =
+        filterModalCategory || (selectedCategory === 'ALL' ? null : selectedCategory);
+
+      let matchesCategory = true;
+      if (activeCat) {
+        const itemCat = item.Category?.toUpperCase() || '';
+        const targetCat = activeCat.toUpperCase();
+
+        if (targetCat.includes('LENS')) {
+          matchesCategory = itemCat.includes('LENS') || itemCat.includes('OPTIC');
+        } else {
+          const cleanTarget = targetCat.replace('&', '').trim();
+          const cleanItemCat = itemCat.replace('&', '').trim();
+          matchesCategory =
+            cleanItemCat.includes(cleanTarget) || cleanTarget.includes(cleanItemCat);
+        }
       }
-    }
 
-    const matchesBrand = !selectedBrand || item.Brand?.toUpperCase() === selectedBrand;
+      const matchesBrand =
+        !selectedBrand || item.Brand?.toUpperCase() === selectedBrand;
 
-    const numericPrice = parsePrice(item.Price || '0');
-    let matchesRange = true;
-    if (priceRange === 'BELOW R 1000') matchesRange = numericPrice < 1000;
-    if (priceRange === 'R 1000 - R 5000') matchesRange = numericPrice >= 1000 && numericPrice <= 5000;
-    if (priceRange === 'R 5000 - R 10 000') matchesRange = numericPrice > 5000 && numericPrice <= 10000;
-    if (priceRange === 'ABOVE R 10 000') matchesRange = numericPrice > 10000;
+      const numericPrice = parsePrice(item.Price);
+      let matchesRange = true;
+      if (priceRange === 'BELOW R 1000') matchesRange = numericPrice < 1000;
+      if (priceRange === 'R 1000 - R 5000') {
+        matchesRange = numericPrice >= 1000 && numericPrice <= 5000;
+      }
+      if (priceRange === 'R 5000 - R 10 000') {
+        matchesRange = numericPrice > 5000 && numericPrice <= 10000;
+      }
+      if (priceRange === 'ABOVE R 10 000') matchesRange = numericPrice > 10000;
 
-    return matchesCategory && matchesBrand && matchesRange;
-  }).sort((a: any, b: any) => {
-    if (!priceSort) return 0;
-    const priceA = parsePrice(a.Price);
-    const priceB = parsePrice(b.Price);
-    return priceSort === 'LOWEST' ? priceA - priceB : priceB - priceA;
-  });
+      const matchesSearch =
+        searchTerms.length === 0 ||
+        searchTerms.every((term) => {
+          const singular =
+            term.endsWith('s') && term.length > 3 ? term.slice(0, -1) : term;
+          return [item.Name, item.Brand, item.Category, item.Description]
+            .filter(Boolean)
+            .some((field) => {
+              const text = String(field).toLowerCase();
+              return text.includes(term) || text.includes(singular);
+            });
+        });
+
+      return matchesCategory && matchesBrand && matchesRange && matchesSearch;
+    })
+    .sort((a, b) => {
+      if (!priceSort) return 0;
+      const priceA = parsePrice(a.Price);
+      const priceB = parsePrice(b.Price);
+      return priceSort === 'LOWEST' ? priceA - priceB : priceB - priceA;
+    });
 
   return (
     <div className={styles.container}>
-      
       <div className={styles.headerRow}>
         <h1 className={styles.title}>STORE</h1>
-        <button 
+        <button
+          type="button"
           className={styles.goldenPillBtn}
           onClick={() => setIsFilterModalOpen(true)}
         >
@@ -90,10 +169,16 @@ function CatalogueContent() {
         {navCategories.map((cat) => (
           <button
             key={cat}
-            className={`${styles.catTab} ${selectedCategory === cat ? styles.activeCatTab : ''}`}
+            type="button"
+            className={`${styles.catTab} ${
+              selectedCategory === cat ? styles.activeCatTab : ''
+            }`}
             onClick={() => {
               setSelectedCategory(cat);
               setFilterModalCategory(null);
+              if (searchParam) {
+                router.push('/catalogue');
+              }
             }}
           >
             {cat}
@@ -101,35 +186,49 @@ function CatalogueContent() {
         ))}
       </div>
 
-      <div className={styles.grid}>
-        {filteredProducts.map((product: any) => (
-          <ProductCard key={product.Id} product={product} />
-        ))}
-      </div>
-
-      {/* <section className={styles.newsletterSection}>
-        <h2 className={styles.newsletterHeading}>Join The Syndicate</h2>
-        <p className={styles.newsletterSubtext}>
-          Get first access to limited lens drops, field guides, and exclusive member pricing.
-        </p>
-        <div className={styles.newsletterForm}>
-          <input 
-            type="email" 
-            placeholder="Enter Email Address" 
-            className={styles.newsletterInput} 
-          />
-          <button className={styles.newsletterBtn}>JOIN</button>
+      {searchParam && (
+        <div className={styles.searchStatusBar}>
+          <span>
+            Showing results for <strong>&ldquo;{searchParam}&rdquo;</strong> (
+            {filteredProducts.length})
+          </span>
+          <button
+            type="button"
+            className={styles.clearSearchBtn}
+            onClick={() => router.push('/catalogue')}
+          >
+            Clear &times;
+          </button>
         </div>
-      </section> */}
+      )}
+
+      {filteredProducts.length === 0 ? (
+        <div className={styles.emptyState}>
+          <p>No gear matched your current search or filters.</p>
+          <button
+            type="button"
+            className={styles.clearSearchBtn}
+            onClick={resetAllFilters}
+          >
+            Reset All Filters
+          </button>
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {filteredProducts.map((product) => (
+            <ProductCard key={product.Id} product={product} />
+          ))}
+        </div>
+      )}
 
       {isFilterModalOpen && (
         <div className={styles.fullScreenModalOverlay}>
           <div className={styles.fullScreenModalContent}>
-            
             <div className={styles.modalHeader}>
               <h2 className={styles.modalTitle}>Filter By</h2>
-              <button 
-                className={styles.closeBtn} 
+              <button
+                type="button"
+                className={styles.closeBtn}
                 onClick={() => setIsFilterModalOpen(false)}
                 aria-label="Close filters"
               >
@@ -138,15 +237,19 @@ function CatalogueContent() {
             </div>
 
             <div className={styles.modalBody}>
-              
               <div className={styles.filterGroup}>
                 <label className={styles.groupLabel}>By Price:</label>
                 <div className={styles.chipRow}>
-                  {['LOWEST', 'HIGHEST'].map((type) => (
+                  {(['LOWEST', 'HIGHEST'] as const).map((type) => (
                     <button
                       key={type}
-                      className={`${styles.chip} ${priceSort === type ? styles.chipActiveDark : ''}`}
-                      onClick={() => setPriceSort(priceSort === type ? null : (type as 'LOWEST' | 'HIGHEST'))}
+                      type="button"
+                      className={`${styles.chip} ${
+                        priceSort === type ? styles.chipActiveDark : ''
+                      }`}
+                      onClick={() =>
+                        setPriceSort(priceSort === type ? null : type)
+                      }
                     >
                       {type}
                     </button>
@@ -160,8 +263,13 @@ function CatalogueContent() {
                   {priceRanges.map((range) => (
                     <button
                       key={range}
-                      className={`${styles.chip} ${priceRange === range ? styles.chipActiveGoldText : ''}`}
-                      onClick={() => setPriceRange(priceRange === range ? null : range)}
+                      type="button"
+                      className={`${styles.chip} ${
+                        priceRange === range ? styles.chipActiveGoldText : ''
+                      }`}
+                      onClick={() =>
+                        setPriceRange(priceRange === range ? null : range)
+                      }
                     >
                       {range}
                     </button>
@@ -175,8 +283,13 @@ function CatalogueContent() {
                   {brands.map((brand) => (
                     <button
                       key={brand}
-                      className={`${styles.chip} ${selectedBrand === brand ? styles.chipActiveDark : ''}`}
-                      onClick={() => setSelectedBrand(selectedBrand === brand ? null : brand)}
+                      type="button"
+                      className={`${styles.chip} ${
+                        selectedBrand === brand ? styles.chipActiveDark : ''
+                      }`}
+                      onClick={() =>
+                        setSelectedBrand(selectedBrand === brand ? null : brand)
+                      }
                     >
                       {brand}
                     </button>
@@ -190,35 +303,46 @@ function CatalogueContent() {
                   {modalCategories.map((cat) => (
                     <button
                       key={cat}
-                      className={`${styles.chip} ${filterModalCategory === cat ? styles.chipActiveGoldText : ''}`}
-                      onClick={() => setFilterModalCategory(filterModalCategory === cat ? null : cat)}
+                      type="button"
+                      className={`${styles.chip} ${
+                        filterModalCategory === cat ? styles.chipActiveGoldText : ''
+                      }`}
+                      onClick={() =>
+                        setFilterModalCategory(
+                          filterModalCategory === cat ? null : cat
+                        )
+                      }
                     >
                       {cat}
                     </button>
                   ))}
                 </div>
               </div>
-
             </div>
 
-            <button 
+            <button
+              type="button"
               className={styles.applyFilterBtn}
               onClick={() => setIsFilterModalOpen(false)}
             >
               FILTER
             </button>
-
           </div>
         </div>
       )}
-
     </div>
   );
 }
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div style={{ padding: '60px', textAlign: 'center', color: '#111' }}>Loading Catalogue...</div>}>
+    <Suspense
+      fallback={
+        <div style={{ padding: '60px', textAlign: 'center', color: '#111' }}>
+          Loading Catalogue...
+        </div>
+      }
+    >
       <CatalogueContent />
     </Suspense>
   );

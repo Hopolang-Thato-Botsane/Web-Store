@@ -1,6 +1,7 @@
 "use client"
-import { useState } from 'react';
+import { useState, useEffect, useRef, FormEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import styles from "./Header.module.css";
 
 const NAV_ITEMS = [
@@ -13,14 +14,68 @@ const NAV_ITEMS = [
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isSearchOpen) return;
+
+    searchInputRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchOpen]);
+
+  const submitSearch = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    setIsSearchOpen(false);
+    setIsMenuOpen(false);
+
+    if (!trimmed) {
+      router.push('/catalogue');
+      return;
+    }
+
+    router.push(`/catalogue?search=${encodeURIComponent(trimmed)}`);
+  };
+
+  const handleOverlaySubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submitSearch(searchQuery);
+  };
+
+  const handleMobileSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submitSearch(searchQuery);
+  };
+
+  const mobileMenuClassName = isMenuOpen
+    ? `${styles.mobileMenu} ${styles.open}`
+    : styles.mobileMenu;
+
+  const searchIconClassName = isSearchOpen
+    ? `${styles.iconButton} ${styles.iconButtonActive}`
+    : styles.iconButton;
 
   return (
     <header className={styles.header}>
       <div className={styles.container}>
 
         <button
+          type="button"
           className={styles.menuToggle}
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          onClick={() => {
+            setIsSearchOpen(false);
+            setIsMenuOpen((prev) => !prev);
+          }}
           aria-label="Toggle Menu"
         >
           {isMenuOpen ? (
@@ -51,7 +106,16 @@ export default function Header() {
           </nav>
 
           <div className={styles.actions}>
-            <button aria-label="Search" className={styles.iconButton}>
+            <button
+              type="button"
+              aria-label="Search"
+              aria-expanded={isSearchOpen}
+              onClick={() => {
+                setIsMenuOpen(false);
+                setIsSearchOpen((prev) => !prev);
+              }}
+              className={searchIconClassName}
+            >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="8" />
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -73,7 +137,48 @@ export default function Header() {
         </div>
       </div>
 
-      <div className={`${styles.mobileMenu} ${isMenuOpen ? styles.open : ''}`}>
+      {isSearchOpen && (
+        <div
+          className={styles.searchOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search catalogue"
+        >
+          <button
+            type="button"
+            className={styles.searchCloseBtn}
+            onClick={() => setIsSearchOpen(false)}
+            aria-label="Close search"
+          >
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+
+          <form onSubmit={handleOverlaySubmit} className={styles.searchBox}>
+            <label htmlFor="header-search-input" className={styles.searchLabel}>
+              Search by brand, product type &amp; more...
+            </label>
+            <div className={styles.searchControls}>
+              <input
+                ref={searchInputRef}
+                id="header-search-input"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className={styles.searchInput}
+                autoComplete="off"
+              />
+              <button type="submit" className={styles.searchSubmitBtn}>
+                FILTER
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <div className={mobileMenuClassName}>
         <div className={styles.mobileNavLinks}>
           {NAV_ITEMS.map((item) => (
             <Link
@@ -86,14 +191,16 @@ export default function Header() {
           ))}
         </div>
 
-        <div className={styles.mobileSearchContainer}>
+        <form onSubmit={handleMobileSubmit} className={styles.mobileSearchContainer}>
           <input
             type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by brand, product type & more..."
             className={styles.mobileSearchInput}
           />
-          <button className={styles.mobileSearchBtn}>SEARCH</button>
-        </div>
+          <button type="submit" className={styles.mobileSearchBtn}>SEARCH</button>
+        </form>
       </div>
     </header>
   );
