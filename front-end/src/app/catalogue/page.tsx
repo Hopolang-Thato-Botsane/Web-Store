@@ -17,7 +17,7 @@ function CatalogueContent() {
   const [selectedBrand, setSelectedBrand] = useState<string | null>(null);
   const [filterModalCategory, setFilterModalCategory] = useState<string | null>(null);
 
-  const navCategories = ['ALL', 'CAMERAS', 'AUDIO', 'LENSES & OPTICS', 'ACCESSORIES'];
+  const navCategories = ['ALL', 'CAMERAS', 'LIGHTING', 'AUDIO', 'LENSES & OPTICS', 'ACCESSORIES'];
   const priceRanges = ['BELOW R 1000', 'R 1000 - R 5000', 'R 5000 - R 10 000', 'ABOVE R 10 000'];
   const brands = ['NIKON', 'SONY', 'CANON', 'FUJIFILM', 'PANASONIC', 'SIGMA'];
   const modalCategories = ['CAMERA', 'LIGHTING', 'LENSES & OPTICS', 'AUDIO', 'ACCESSORIES'];
