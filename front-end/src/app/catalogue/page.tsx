@@ -6,6 +6,16 @@ import ProductCard from '@/components/ProductCard/ProductCard';
 import productsData from '@/data/products.json';
 import styles from './Catalogue.module.css';
 
+// interface ProductItem {
+//   Id: string | number;
+//   Name?: string;
+//   Brand?: string;
+//   Category?: string;
+//   Description?: string;
+//   Price?: string;
+//   [key: string]: unknown;
+// }
+
 interface ProductItem {
   Id: string | number;
   Name?: string;
@@ -13,6 +23,8 @@ interface ProductItem {
   Category?: string;
   Description?: string;
   Price?: string;
+  RatingScore?: number;
+  GalleryImages?: string[];
   [key: string]: unknown;
 }
 
