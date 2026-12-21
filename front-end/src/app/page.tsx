@@ -22,8 +22,8 @@ export default function Home() {
     <div className={styles.page}>
       <Hero />
       <div>
-        <section>
-        <h2>Best Sellers:</h2>
+        <section className={styles.section}>
+          <h2 className={styles.heading}>Best Sellers:</h2>
           <div className={styles.grid}>
             {bestSellers.map((item: ProductItem) => (
               <ProductCard key={item.Id} product={item} />

@@ -95,3 +95,35 @@
   background: #d4af37;
   color: #111111;
 }
+
+@media (max-width: 900px) {
+  .section {
+    padding: 28px 16px 40px 16px;
+  }
+
+  .heading {
+    font-size: 19px;
+    margin-bottom: 14px;
+  }
+
+  .grid {
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .categoryCard {
+    width: 240px;
+    height: 300px;
+    scroll-snap-align: start;
+  }
+
+  .titleBox {
+    font-size: 22px;
+    padding-bottom: 24px;
+  }
+
+  .actionBar {
+    padding: 12px;
+    font-size: 13px;
+  }
+}

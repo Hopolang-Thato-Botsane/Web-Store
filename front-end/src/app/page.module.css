@@ -20,3 +20,18 @@
 .grid::-webkit-scrollbar {
   display: none;
 }
+
+/* @media (max-width: 768px) {
+  .section {
+    padding: 28px 16px 40px 16px;
+  }
+
+  .heading {
+    font-size: 19px;
+    margin-bottom: 14px;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+} */
