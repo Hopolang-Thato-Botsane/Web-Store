@@ -6,27 +6,35 @@ import ProductCard from '@/components/ProductCard/ProductCard';
 import productsData from '@/data/products.json';
 import styles from './Catalogue.module.css';
 
-// interface ProductItem {
-//   Id: string | number;
-//   Name?: string;
-//   Brand?: string;
-//   Category?: string;
-//   Description?: string;
-//   Price?: string;
-//   [key: string]: unknown;
-// }
-
-interface ProductItem {
+type RawProductItem = {
   Id: string | number;
+  Category?: string;
   Name?: string;
   Brand?: string;
-  Category?: string;
   Description?: string;
   Price?: string;
   RatingScore?: number;
   GalleryImages?: string[];
-  [key: string]: unknown;
-}
+};
+
+type ProductCardProps = React.ComponentProps<typeof ProductCard>;
+type Product = ProductCardProps['product'];
+
+const rawProducts = productsData as RawProductItem[];
+
+const normalizedProducts: Product[] = rawProducts.map(
+  (item) =>
+    ({
+      ...item,
+      Id: String(item.Id),
+      Category: item.Category ?? 'ACCESSORIES',
+      Name: item.Name ?? '',
+      Brand: item.Brand ?? '',
+      Price: item.Price ?? '',
+      RatingScore: item.RatingScore ?? 0,
+      GalleryImages: item.GalleryImages ?? [],
+    }) as Product
+);
 
 function CatalogueContent() {
   const searchParams = useSearchParams();
@@ -51,6 +59,7 @@ function CatalogueContent() {
     'LENSES & OPTICS',
     'ACCESSORIES',
   ];
+
   const priceRanges = [
     'BELOW R 1000',
     'R 1000 - R 5000',
@@ -108,7 +117,11 @@ function CatalogueContent() {
     router.push('/catalogue');
   };
 
-  const filteredProducts = (productsData as ProductItem[])
+  const descriptionById = new Map(
+    rawProducts.map((item) => [String(item.Id), item.Description ?? ''])
+  );
+
+  const filteredProducts = normalizedProducts
     .filter((item) => {
       const activeCat =
         filterModalCategory || (selectedCategory === 'ALL' ? null : selectedCategory);
@@ -142,12 +155,14 @@ function CatalogueContent() {
       }
       if (priceRange === 'ABOVE R 10 000') matchesRange = numericPrice > 10000;
 
+      const description = descriptionById.get(String(item.Id)) ?? '';
+
       const matchesSearch =
         searchTerms.length === 0 ||
         searchTerms.every((term) => {
           const singular =
             term.endsWith('s') && term.length > 3 ? term.slice(0, -1) : term;
-          return [item.Name, item.Brand, item.Category, item.Description]
+          return [item.Name, item.Brand, item.Category, description]
             .filter(Boolean)
             .some((field) => {
               const text = String(field).toLowerCase();
